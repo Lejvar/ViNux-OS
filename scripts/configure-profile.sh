@@ -15,7 +15,8 @@ f.write_text(s)
 f=p/"packages.x86_64"
 packages=set(f.read_text().splitlines())
 packages.update("steam gamemode mangohud vulkan-icd-loader lib32-vulkan-icd-loader lib32-mesa lib32-vulkan-radeon lib32-vulkan-intel spice-vdagent qt6-tools".split())
-conf=p/"pacman.conf"\nconf.write_text(conf.read_text().replace("#[multilib]\n#Include = /etc/pacman.d/mirrorlist","[multilib]\nInclude = /etc/pacman.d/mirrorlist"))
+conf=p/"pacman.conf"
+conf.write_text(conf.read_text().replace("#[multilib]\n#Include = /etc/pacman.d/mirrorlist","[multilib]\nInclude = /etc/pacman.d/mirrorlist"))
 packages.update("breeze breeze-icons plasma-desktop plasma-workspace kwin sddm dolphin konsole firefox networkmanager plasma-nm pipewire pipewire-alsa pipewire-pulse wireplumber plasma-pa mesa vulkan-radeon vulkan-intel xorg-xwayland noto-fonts xdg-desktop-portal-kde kscreen".split())
 f.write_text("\n".join(sorted(packages))+"\n")
 root=p/"airootfs"
@@ -71,4 +72,9 @@ for folder in ("efiboot","syslinux","grub"):
         s=f.read_text()
         f.write_text(s.replace("Arch Linux","ViNux OS"))
 PY
+if command -v magick >/dev/null 2>&1; then
+    magick -background '#101217' branding/wallpaper.svg -resize 640x480 -gravity center -extent 640x480 -colors 256 PNG8:archiso/syslinux/splash.png
+else
+    echo "Install imagemagick on the host to generate the custom BIOS splash."
+fi
 echo "ViNux profile prepared. Review changes with git status."
