@@ -37,10 +37,34 @@ sequence:
   - welcome
   - locale
   - keyboard
+  - partition
+  - users
+  - summary
 branding: default
 prompt-install: true
 dont-chroot: false
 oem-setup: false
+""")
+write("etc/calamares/modules/partition.conf", """---
+efiSystemPartition: "/boot/efi"
+efiSystemPartitionSize: 1024M
+userSwapChoices: [none, file]
+initialSwapChoice: none
+initialPartitioningChoice: none
+allowManualPartitioning: true
+defaultFileSystemType: ext4
+availableFileSystemTypes: [ext4]
+""")
+write("etc/calamares/modules/users.conf", """---
+defaultGroups: [users, wheel]
+sudoersGroup: wheel
+sudoersConfigureWithGroup: true
+doAutologin: false
+setRootPassword: true
+doReusePassword: true
+userShell: /bin/bash
+passwordRequirements:
+  nonempty: true
 """)
 write("etc/hostname","vinux\n")
 write("etc/motd","Welcome to ViNux OS 0.0.4-dev\n")
