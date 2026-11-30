@@ -9,12 +9,13 @@ Project owner reports successful VM boot.
 - Custom start menu icon
 - Welcome HTML page opens in browser as designed
 
+- Steam launches successfully with 16 GiB VM RAM and cow_spacesize=10G.
+
 ## Partial
-- Steam downloads its update with cow_spacesize=4G but fails to open afterward; diagnostics pending.
 - SPICE clipboard works host to guest, not guest to host.
 
 ## Pending fixes
-- Default writable storage was 256 MiB and nearly full; 4G boot parameter resolves the initial update storage error, not the subsequent launch failure.
+- Default writable storage was 256 MiB and nearly full; 4G allowed the initial update but filled up; 10G allowed Steam to launch.
 - en_US.UTF-8 locale missing.
 - Live user lacks sudo privileges.
 - No audio device detected; QEMU launcher lacks virtual sound hardware.
