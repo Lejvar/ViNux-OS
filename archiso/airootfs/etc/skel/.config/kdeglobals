@@ -1,0 +1,7 @@
+[General]
+ColorScheme=BreezeDark
+AccentColor=145,169,255
+[KDE]
+LookAndFeelPackage=org.vinux.desktop
+[Icons]
+Theme=breeze-dark

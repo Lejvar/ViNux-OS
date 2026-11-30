@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -u
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/vinux-desktop-003"
+test ! -e "$marker" || exit 0
+exec >>"$HOME/.vinux-desktop-setup.log" 2>&1
+for attempt in {1..30}; do
+    if plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg; then
+        sleep 3
+        plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg || continue
+        qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type==="org.kde.plasma.kickoff"){w.currentConfigGroup=["General"];w.writeConfig("icon","vinux");}});});' || true
+        mkdir -p "$(dirname "$marker")"
+        touch "$marker"
+        exit 0
+    fi
+    sleep 2
+done
+exit 1

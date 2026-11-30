@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Calamares runs this inside the freshly unpacked target.
+rm -f /etc/mkinitcpio.conf.d/archiso.conf \
+    /etc/sddm.conf.d/10-vinux.conf \
+    /etc/systemd/system/graphical.target.wants/vinux-live-user.service \
+    /etc/systemd/system/multi-user.target.wants/{pacman-init,livecd-talk}.service \
+    /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service \
+    /etc/systemd/system/getty@tty1.service.d/autologin.conf \
+    /etc/systemd/system/etc-pacman.d-gnupg.mount \
+    /etc/systemd/system-generators/systemd-gpt-auto-generator \
+    /etc/polkit-1/rules.d/49-vinux-live-installer.rules \
+    /root/.automated_script.sh /root/.zlogin
+
+# The stock preset expects the kernel copied from the ISO's boot directory.
+test -s /boot/vmlinuz-linux
+test -s /etc/mkinitcpio.d/linux.preset
+
+# Archiso's package-manager configuration is separate from the target's.
+sed -i 's/^#\[multilib\]$/[multilib]/; /^\[multilib\]$/ { n; s/^#Include/Include/; }' /etc/pacman.conf
+pacman-key --init
+pacman-key --populate archlinux

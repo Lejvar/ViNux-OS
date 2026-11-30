@@ -1,0 +1,27 @@
+---
+componentName: vinux
+welcomeStyleCalamares: false
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: ViNux OS
+  shortProductName: ViNux
+  version: 0.0.4-dev
+  shortVersion: 0.0.4-dev
+  versionedName: ViNux OS 0.0.4-dev
+  shortVersionedName: ViNux 0.0.4-dev
+  bootloaderEntryName: ViNux OS
+images:
+  productIcon: logo.svg
+  productLogo: logo.svg
+slideshow: show.qml
+slideshowAPI: 2
+style:
+  SidebarBackground: "#191d29"
+  SidebarText: "#f0f2f8"
+  SidebarBackgroundCurrent: "#91a9ff"
+  SidebarTextCurrent: "#101217"
+uploadServer: {}

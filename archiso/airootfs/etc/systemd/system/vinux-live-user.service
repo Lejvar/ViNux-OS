@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare ViNux live desktop user
+Before=sddm.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'id vinux >/dev/null 2>&1 || useradd -m -s /bin/bash vinux'
+ExecStart=/usr/bin/passwd -d vinux
+RemainAfterExit=yes
+[Install]
+WantedBy=graphical.target

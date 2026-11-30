@@ -15,14 +15,13 @@ f.write_text(s)
 f=p/"packages.x86_64"
 packages=set(f.read_text().splitlines())
 packages.update("calamares grub efibootmgr squashfs-tools python-yaml sudo polkit-kde-agent steam gamemode mangohud vulkan-icd-loader lib32-vulkan-icd-loader lib32-mesa lib32-vulkan-radeon lib32-vulkan-intel spice-vdagent qt6-tools".split())
-conf=p/"pacman.conf"
-conf.write_text(conf.read_text().replace("#[multilib]\n#Include = /etc/pacman.d/mirrorlist","[multilib]\nInclude = /etc/pacman.d/mirrorlist"))
 repo = Path("packages/local").resolve()
 if not (repo / "vinux.db").exists():
-    raise SystemExit("Build the local ViNux package repository first.")
-c = conf.read_text()
-c = re.sub(r"(?m)^\[vinux\]\n[^\[]*", "", c)
-conf.write_text(c.rstrip()+"\n\n[vinux]\nSigLevel = Optional TrustAll\nServer = "+repo.as_uri()+"\n")
+    raise SystemExit("Build the local ViNux package repository first (see packages/README.md).")
+base_conf = (p/"pacman.conf").read_text()
+(p/"pacman.local.conf").write_text(
+    base_conf.rstrip()+"\n\n[vinux]\nSigLevel = Optional TrustAll\nServer = "+repo.as_uri()+"\n"
+)
 packages.update("breeze breeze-icons plasma-desktop plasma-workspace kwin sddm dolphin konsole firefox networkmanager plasma-nm pipewire pipewire-alsa pipewire-pulse wireplumber plasma-pa mesa vulkan-radeon vulkan-intel xorg-xwayland noto-fonts xdg-desktop-portal-kde kscreen".split())
 f.write_text("\n".join(sorted(packages))+"\n")
 root=p/"airootfs"
@@ -30,126 +29,6 @@ def write(name,data):
     f=root/name
     f.parent.mkdir(parents=True,exist_ok=True)
     f.write_text(data)
-write("etc/calamares/settings.conf", """---
-modules-search: [ local ]
-instances:
-- id: cleanup
-  module: shellprocess
-  config: shellprocess-cleanup.conf
-sequence:
-- show:
-  - welcome
-  - locale
-  - keyboard
-  - partition
-  - users
-  - summary
-- exec:
-  - partition
-  - mount
-  - unpackfs
-  - shellprocess@cleanup
-  - machineid
-  - fstab
-  - locale
-  - keyboard
-  - localecfg
-  - users
-  - initcpio
-  - grubcfg
-  - bootloader
-  - umount
-- show:
-  - finished
-branding: default
-prompt-install: true
-dont-chroot: false
-oem-setup: false
-""")
-write("etc/calamares/modules/partition.conf", """---
-efiSystemPartition: "/boot/efi"
-efiSystemPartitionSize: 1024M
-userSwapChoices: [none, file]
-initialSwapChoice: none
-initialPartitioningChoice: none
-allowManualPartitioning: false
-allowEncryption: false
-defaultFileSystemType: ext4
-availableFileSystemTypes: [ext4]
-""")
-write("etc/calamares/modules/users.conf", """---
-defaultGroups: [users, wheel]
-sudoersGroup: wheel
-sudoersConfigureWithGroup: true
-doAutologin: false
-setRootPassword: true
-doReusePassword: true
-userShell: /bin/bash
-passwordRequirements:
-  nonempty: true
-""")
-write("etc/calamares/modules/unpackfs.conf", """unpack:
-- source: /run/archiso/bootmnt/arch/x86_64/airootfs.sfs
-  sourcefs: squashfs
-  destination: ""
-- source: /run/archiso/bootmnt/arch/boot/x86_64/vmlinuz-linux
-  sourcefs: file
-  destination: /boot/vmlinuz-linux
-""")
-write("etc/calamares/modules/initcpio.conf", "kernel: linux\nbe_unsafe: false\n")
-write("etc/calamares/modules/shellprocess-cleanup.conf", """dontChroot: false
-timeout: 120
-script:
-- /bin/bash /usr/local/bin/vinux-installed-cleanup
-""")
-write("usr/local/bin/vinux-installed-cleanup", """#!/bin/bash
-set -eu
-rm -f /etc/systemd/system/graphical.target.wants/vinux-live-user.service /etc/systemd/system/vinux-live-user.service /etc/sddm.conf.d/10-vinux.conf /etc/systemd/system/getty@tty1.service.d/autologin.conf
-rm -f /etc/systemd/system/multi-user.target.wants/pacman-init.service /etc/systemd/system/multi-user.target.wants/livecd-talk.service /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service /etc/systemd/system/etc-pacman.d-gnupg.mount
-rm -f /etc/systemd/system/cloud-init.target.wants/*.service /etc/systemd/system-generators/systemd-gpt-auto-generator
-rm -f /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/journald.conf.d/volatile-storage.conf /etc/systemd/logind.conf.d/do-not-suspend.conf /etc/ssh/sshd_config.d/10-archiso.conf
-if id vinux >/dev/null 2>&1; then userdel -r vinux; fi
-passwd -l root
-mkdir -p /etc/mkinitcpio.d /boot
-cat > /etc/mkinitcpio.conf <<'EOF'
-MODULES=()
-BINARIES=()
-FILES=()
-HOOKS=(base udev autodetect modconf kms keyboard keymap block filesystems fsck)
-COMPRESSION="zstd"
-EOF
-cat > /etc/mkinitcpio.d/linux.preset <<'EOF'
-ALL_config="/etc/mkinitcpio.conf"
-ALL_kver="/boot/vmlinuz-linux"
-PRESETS=('default' 'fallback')
-default_image="/boot/initramfs-linux.img"
-fallback_image="/boot/initramfs-linux-fallback.img"
-fallback_options="-S autodetect"
-EOF
-""")
-write("etc/calamares/modules/bootloader.conf", """efiBootLoader: grub
-efiBootloaderId: ViNux
-grubInstall: grub-install
-grubMkconfig: grub-mkconfig
-grubCfg: /boot/grub/grub.cfg
-grubProbe: grub-probe
-efiBootMgr: efibootmgr
-""")
-# Reuse the compiled package's branding layout, replacing placeholder identity.
-import shutil
-brand_source=Path("packages/aur/calamares/pkg/calamares/usr/share/calamares/branding/default")
-if brand_source.is_dir():
-    dest=root/"etc/calamares/branding/vinux"
-    shutil.copytree(brand_source,dest,dirs_exist_ok=True)
-    desc=dest/"branding.desc"
-    if desc.exists():
-        t=desc.read_text()
-        t=re.sub(r'(?m)^(\s*componentName:).*$',r'\1 vinux',t)
-        for key,val in {"productName":"ViNux OS","shortProductName":"ViNux","version":"0.0.4-dev","shortVersion":"0.0.4","versionedName":"ViNux OS 0.0.4-dev","shortVersionedName":"ViNux 0.0.4","bootloaderEntryName":"ViNux OS"}.items():
-            t=re.sub(r"(?m)^(\\s*"+key+r":).*$",lambda m:m.group(1)+" "+val,t)
-        desc.write_text(t)
-        settings=root/"etc/calamares/settings.conf"
-        settings.write_text(settings.read_text().replace("branding: default","branding: vinux"))
 write("etc/hostname","vinux\n")
 write("etc/motd","Welcome to ViNux OS 0.0.4-dev\n")
 write("etc/os-release",'NAME="ViNux OS"\nPRETTY_NAME="ViNux OS 0.0.4-dev"\nID=vinux\nID_LIKE=arch\nVERSION_ID=0.0.4-dev\n')
@@ -157,7 +36,7 @@ write("etc/systemd/system/vinux-live-user.service","[Unit]\nDescription=Prepare 
 write("etc/sddm.conf.d/10-vinux.conf","[Autologin]\nUser=vinux\nSession=plasma.desktop\nRelogin=false\n")
 system=root/"etc/systemd/system"
 for link in system.rglob("*"):
-    if link.is_symlink() and link.name in {"systemd-networkd.service","systemd-networkd.socket","iwd.service","sshd.service","choose-mirror.service","systemd-networkd-wait-online.service"}:
+    if link.is_symlink() and link.name in {"systemd-networkd.service","systemd-networkd.socket","iwd.service","sshd.service","choose-mirror.service","systemd-networkd-wait-online.service","systemd-time-wait-sync.service"}:
         link.unlink()
 def link(name,target):
     f=system/name
@@ -201,6 +80,7 @@ PY
 if command -v magick >/dev/null 2>&1; then
     magick -background '#101217' branding/wallpaper.svg -resize 640x480 -gravity center -extent 640x480 -colors 256 PNG8:archiso/syslinux/splash.png
 else
-    echo "Install imagemagick on the host to generate the custom BIOS splash."
+    echo "Install imagemagick on the host to generate the custom BIOS splash." >&2
+    exit 1
 fi
 echo "ViNux profile prepared. Review changes with git status."

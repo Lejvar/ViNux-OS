@@ -9,3 +9,12 @@ __pycache__/
 .env
 
 /vm/
+/archiso/pacman.local.conf
+/archiso/syslinux/splash.png
+/packages/aur/
+/packages/local/
+/packages/calamares/pkg/
+/packages/calamares/src/
+/packages/calamares/*.tar.gz
+*.pkg.tar.*
+*.qcow2

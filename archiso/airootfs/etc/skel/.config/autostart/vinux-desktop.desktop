@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=ViNux desktop defaults
+Exec=/usr/bin/bash /usr/local/bin/vinux-desktop-defaults
+X-KDE-autostart-phase=2

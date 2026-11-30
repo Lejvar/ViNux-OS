@@ -1,0 +1,9 @@
+[kdeglobals][General]
+ColorScheme=BreezeDark
+AccentColor=145,169,255
+[kdeglobals][Icons]
+Theme=breeze-dark
+[plasmarc][Theme]
+name=breeze-dark
+[Wallpaper]
+Image=ViNux

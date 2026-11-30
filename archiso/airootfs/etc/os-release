@@ -1,0 +1,5 @@
+NAME="ViNux OS"
+PRETTY_NAME="ViNux OS 0.0.4-dev"
+ID=vinux
+ID_LIKE=arch
+VERSION_ID=0.0.4-dev
