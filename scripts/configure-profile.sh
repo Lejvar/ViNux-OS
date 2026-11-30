@@ -44,8 +44,10 @@ link("graphical.target.wants/vinux-live-user.service","../vinux-live-user.servic
 write("etc/xdg/kdeglobals","[General]\nColorScheme=BreezeDark\nAccentColor=145,169,255\n[Icons]\nTheme=breeze-dark\n")
 write("etc/xdg/plasmarc","[Theme]\nname=breeze-dark\n")
 write("usr/share/wallpapers/ViNux/contents/images/1920x1080.svg",Path("branding/wallpaper.svg").read_text())
-write("etc/xdg/autostart/vinux-desktop.desktop","[Desktop Entry]\nType=Application\nName=ViNux desktop defaults\nExec=/usr/bin/bash /usr/local/bin/vinux-desktop-defaults\nOnlyShowIn=KDE;\n")
-write("usr/local/bin/vinux-desktop-defaults","#!/usr/bin/env bash\nset -u\nmarker=\"${XDG_CONFIG_HOME:-$HOME/.config}/vinux-desktop-002\"\ntest ! -e \"$marker\" || exit 0\nfor attempt in {1..30}; do\n    if plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg; then\n        mkdir -p \"$(dirname \"$marker\")\"\n        touch \"$marker\"\n        exit 0\n    fi\n    sleep 1\ndone\nexit 1\n")
+write("etc/skel/.config/autostart/vinux-desktop.desktop","[Desktop Entry]\nType=Application\nName=ViNux desktop defaults\nExec=/usr/bin/bash /usr/local/bin/vinux-desktop-defaults\nX-KDE-autostart-phase=2\n")
+write("usr/local/bin/vinux-desktop-defaults","#!/usr/bin/env bash\nset -u\nmarker=\"${XDG_CONFIG_HOME:-$HOME/.config}/vinux-desktop-002-fixed\"\ntest ! -e \"$marker\" || exit 0\nexec >>\"$HOME/.vinux-desktop-setup.log\" 2>&1\nfor attempt in {1..30}; do\n    if plasma-apply-lookandfeel -a org.kde.breezedark.desktop &&\n       plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg; then\n        plasma-apply-colorscheme --accent-color '#91a9ff' || exit 1\n        mkdir -p \"$(dirname \"$marker\")\"\n        touch \"$marker\"\n        exit 0\n    fi\n    sleep 2\ndone\nexit 1\n")
+old_autostart=root/"etc/xdg/autostart/vinux-desktop.desktop"
+old_autostart.unlink(missing_ok=True)
 # Keep Plasma's tested default bottom panel rather than replacing its layout.
 
 for folder in ("efiboot","syslinux","grub"):
