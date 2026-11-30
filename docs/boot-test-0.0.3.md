@@ -7,11 +7,11 @@ Project owner reports successful VM boot.
 - Dark theme and blue accent
 - ViNux boot logo
 - Custom start menu icon
+- Welcome HTML page opens in browser as designed
+- SPICE clipboard sharing
 
-## Not confirmed
-- Welcome application
-- Steam launch
-- Clipboard sharing
-- Audio
+## Failed
+- Steam does not launch; terminal diagnostics pending.
+- No audio devices detected. Current QEMU launcher does not expose a virtual sound card; retest with virtual HDA audio before diagnosing guest audio.
 
-No failure is inferred from untested features. Physical hardware and installation remain unverified.
+Physical hardware and installation remain unverified.
