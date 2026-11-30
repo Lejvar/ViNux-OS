@@ -8,10 +8,15 @@ Project owner reports successful VM boot.
 - ViNux boot logo
 - Custom start menu icon
 - Welcome HTML page opens in browser as designed
-- SPICE clipboard sharing
+- Steam launches after booting with cow_spacesize=4G
 
-## Failed
-- Steam does not launch; terminal diagnostics pending.
-- No audio devices detected. Current QEMU launcher does not expose a virtual sound card; retest with virtual HDA audio before diagnosing guest audio.
+## Partial
+- SPICE clipboard works host to guest, not guest to host.
 
-Physical hardware and installation remain unverified.
+## Pending fixes
+- Default writable storage was 256 MiB and nearly full; 4G boot parameter resolves Steam launch failure.
+- en_US.UTF-8 locale missing.
+- Live user lacks sudo privileges.
+- No audio device detected; QEMU launcher lacks virtual sound hardware.
+
+Game execution, physical hardware and installation remain unverified.
