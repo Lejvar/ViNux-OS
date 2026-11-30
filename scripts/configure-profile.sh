@@ -41,25 +41,11 @@ link("display-manager.service","/usr/lib/systemd/system/sddm.service")
 link("multi-user.target.wants/NetworkManager.service","/usr/lib/systemd/system/NetworkManager.service")
 link("graphical.target.wants/vinux-live-user.service","../vinux-live-user.service")
 
-# Plasma defaults for new live sessions.
 write("etc/xdg/kdeglobals","[General]\nColorScheme=BreezeDark\nAccentColor=145,169,255\n[Icons]\nTheme=breeze-dark\n")
 write("etc/xdg/plasmarc","[Theme]\nname=breeze-dark\n")
 write("usr/share/wallpapers/ViNux/contents/images/1920x1080.svg",Path("branding/wallpaper.svg").read_text())
 write("etc/xdg/autostart/vinux-desktop.desktop","[Desktop Entry]\nType=Application\nName=ViNux desktop defaults\nExec=/usr/bin/bash /usr/local/bin/vinux-desktop-defaults\nOnlyShowIn=KDE;\n")
-write("usr/local/bin/vinux-desktop-defaults", """#!/usr/bin/env bash
-set -u
-marker="${XDG_CONFIG_HOME:-$HOME/.config}/vinux-desktop-002"
-test ! -e "$marker" || exit 0
-for attempt in {1..30}; do
-    if plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg; then
-        mkdir -p "$(dirname "$marker")"
-        touch "$marker"
-        exit 0
-    fi
-    sleep 1
-done
-exit 1
-""")
+write("usr/local/bin/vinux-desktop-defaults","#!/usr/bin/env bash\nset -u\nmarker=\"${XDG_CONFIG_HOME:-$HOME/.config}/vinux-desktop-002\"\ntest ! -e \"$marker\" || exit 0\nfor attempt in {1..30}; do\n    if plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg; then\n        mkdir -p \"$(dirname \"$marker\")\"\n        touch \"$marker\"\n        exit 0\n    fi\n    sleep 1\ndone\nexit 1\n")
 # Keep Plasma's tested default bottom panel rather than replacing its layout.
 
 for folder in ("efiboot","syslinux","grub"):
