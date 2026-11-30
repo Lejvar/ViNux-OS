@@ -9,12 +9,12 @@ import re
 p=Path("archiso")
 f=p/"profiledef.sh"
 s=f.read_text()
-for key,value in {"iso_name":"vinux","iso_label":"VINUX_001","iso_publisher":"ViNux OS","iso_application":"ViNux OS Live","iso_version":"0.0.1-dev"}.items():
+for key,value in {"iso_name":"vinux","iso_label":"VINUX_002","iso_publisher":"ViNux OS","iso_application":"ViNux OS Live","iso_version":"0.0.2-dev"}.items():
     s=re.sub(r"^"+key+r"=.*$",lambda m:key+'="'+value+'"',s,flags=re.M)
 f.write_text(s)
 f=p/"packages.x86_64"
 packages=set(f.read_text().splitlines())
-packages.update("plasma-desktop plasma-workspace kwin sddm dolphin konsole firefox networkmanager plasma-nm pipewire pipewire-alsa pipewire-pulse wireplumber plasma-pa mesa vulkan-radeon vulkan-intel xorg-xwayland noto-fonts xdg-desktop-portal-kde kscreen".split())
+packages.update("breeze breeze-icons plasma-desktop plasma-workspace kwin sddm dolphin konsole firefox networkmanager plasma-nm pipewire pipewire-alsa pipewire-pulse wireplumber plasma-pa mesa vulkan-radeon vulkan-intel xorg-xwayland noto-fonts xdg-desktop-portal-kde kscreen".split())
 f.write_text("\n".join(sorted(packages))+"\n")
 root=p/"airootfs"
 def write(name,data):
@@ -22,8 +22,8 @@ def write(name,data):
     f.parent.mkdir(parents=True,exist_ok=True)
     f.write_text(data)
 write("etc/hostname","vinux\n")
-write("etc/motd","Welcome to ViNux OS 0.0.1-dev\n")
-write("etc/os-release",'NAME="ViNux OS"\nPRETTY_NAME="ViNux OS 0.0.1-dev"\nID=vinux\nID_LIKE=arch\nVERSION_ID=0.0.1-dev\n')
+write("etc/motd","Welcome to ViNux OS 0.0.2-dev\n")
+write("etc/os-release",'NAME="ViNux OS"\nPRETTY_NAME="ViNux OS 0.0.2-dev"\nID=vinux\nID_LIKE=arch\nVERSION_ID=0.0.2-dev\n')
 write("etc/systemd/system/vinux-live-user.service","[Unit]\nDescription=Prepare ViNux live desktop user\nBefore=sddm.service\n[Service]\nType=oneshot\nExecStart=/usr/bin/bash -c 'id vinux >/dev/null 2>&1 || useradd -m -s /bin/bash vinux'\nExecStart=/usr/bin/passwd -d vinux\nRemainAfterExit=yes\n[Install]\nWantedBy=graphical.target\n")
 write("etc/sddm.conf.d/10-vinux.conf","[Autologin]\nUser=vinux\nSession=plasma.desktop\nRelogin=false\n")
 system=root/"etc/systemd/system"
@@ -40,6 +40,28 @@ link("default.target","/usr/lib/systemd/system/graphical.target")
 link("display-manager.service","/usr/lib/systemd/system/sddm.service")
 link("multi-user.target.wants/NetworkManager.service","/usr/lib/systemd/system/NetworkManager.service")
 link("graphical.target.wants/vinux-live-user.service","../vinux-live-user.service")
+
+# Plasma defaults for new live sessions.
+write("etc/xdg/kdeglobals","[General]\nColorScheme=BreezeDark\nAccentColor=145,169,255\n[Icons]\nTheme=breeze-dark\n")
+write("etc/xdg/plasmarc","[Theme]\nname=breeze-dark\n")
+write("usr/share/wallpapers/ViNux/contents/images/1920x1080.svg",Path("branding/wallpaper.svg").read_text())
+write("etc/xdg/autostart/vinux-desktop.desktop","[Desktop Entry]\nType=Application\nName=ViNux desktop defaults\nExec=/usr/bin/bash /usr/local/bin/vinux-desktop-defaults\nOnlyShowIn=KDE;\n")
+write("usr/local/bin/vinux-desktop-defaults", """#!/usr/bin/env bash
+set -u
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/vinux-desktop-002"
+test ! -e "$marker" || exit 0
+for attempt in {1..30}; do
+    if plasma-apply-wallpaperimage /usr/share/wallpapers/ViNux/contents/images/1920x1080.svg; then
+        mkdir -p "$(dirname "$marker")"
+        touch "$marker"
+        exit 0
+    fi
+    sleep 1
+done
+exit 1
+""")
+# Keep Plasma's tested default bottom panel rather than replacing its layout.
+
 for folder in ("efiboot","syslinux","grub"):
     for f in (p/folder).rglob("*.conf" if folder=="efiboot" else "*.cfg"):
         s=f.read_text()
