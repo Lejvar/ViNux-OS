@@ -9,10 +9,10 @@ navigation: widget
 strings:
   productName: ViNux OS
   shortProductName: ViNux
-  version: 0.0.4-dev
-  shortVersion: 0.0.4-dev
-  versionedName: ViNux OS 0.0.4-dev
-  shortVersionedName: ViNux 0.0.4-dev
+  version: 0.0.5-dev
+  shortVersion: 0.0.5-dev
+  versionedName: ViNux OS 0.0.5-dev
+  shortVersionedName: ViNux 0.0.5-dev
   bootloaderEntryName: ViNux OS
 images:
   productIcon: logo.svg

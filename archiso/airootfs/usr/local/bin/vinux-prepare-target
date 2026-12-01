@@ -21,3 +21,9 @@ test -s /etc/mkinitcpio.d/linux.preset
 sed -i 's/^#\[multilib\]$/[multilib]/; /^\[multilib\]$/ { n; s/^#Include/Include/; }' /etc/pacman.conf
 pacman-key --init
 pacman-key --populate archlinux
+
+# Configure Plymouth for the installed system.
+if ! grep -Eq '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf; then
+    sed -i '/^HOOKS=/ s/\bkms\b/kms plymouth/' /etc/mkinitcpio.conf
+fi
+grep -Eq '^HOOKS=.*\bkms plymouth\b' /etc/mkinitcpio.conf

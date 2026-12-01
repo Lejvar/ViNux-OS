@@ -2,9 +2,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-iso="${1:-out/vinux-0.0.4-dev-x86_64.iso}"
+iso="${1:-out/vinux-0.0.5-dev-x86_64.iso}"
 mode="${VINUX_VM_MODE:-live}"
 firmware_mode="${VINUX_VM_FIRMWARE:-bios}"
+state_dir="${VINUX_VM_STATE_DIR:-vm}"
+width="${VINUX_VM_WIDTH:-1280}"
+height="${VINUX_VM_HEIGHT:-800}"
+if [[ ! "$width" =~ ^[0-9]+$ || ! "$height" =~ ^[0-9]+$ ]]; then
+    echo "VINUX_VM_WIDTH and VINUX_VM_HEIGHT must be pixel counts." >&2
+    exit 1
+fi
+if [[ "$state_dir" == *,* ]]; then
+    echo "VINUX_VM_STATE_DIR must be a path without commas." >&2
+    exit 1
+fi
 if [[ "$mode" != installed && ! -f "$iso" ]]; then
     echo "ISO not found: $iso" >&2
     exit 1
@@ -23,8 +34,8 @@ case "$firmware_mode" in
         ovmf="${VINUX_OVMF_DIR:-/usr/share/edk2/x64}"
         test -r "$ovmf/OVMF_CODE.4m.fd" && test -r "$ovmf/OVMF_VARS.4m.fd" ||
             { echo "Install edk2-ovmf or set VINUX_OVMF_DIR." >&2; exit 1; }
-        mkdir -p vm
-        vars=$(mktemp vm/ovmf-vars.XXXXXXXX)
+        mkdir -p "$state_dir"
+        vars=$(mktemp "$state_dir/ovmf-vars.XXXXXXXX")
         trap 'rm -f -- "$vars"' EXIT
         cp "$ovmf/OVMF_VARS.4m.fd" "$vars"
         firmware=(-drive "if=pflash,format=raw,readonly=on,file=$ovmf/OVMF_CODE.4m.fd"
@@ -38,8 +49,8 @@ boot=(-cdrom "$iso" -boot d)
 case "$mode" in
     live) ;;
     install|installed)
-        mkdir -p vm
-        disk="vm/install-test-$firmware_mode.qcow2"
+        mkdir -p "$state_dir"
+        disk="$state_dir/install-test-$firmware_mode.qcow2"
         if [[ "$mode" == install && ! -e "$disk" && ! -L "$disk" ]]; then
             qemu-img create -f qcow2 "$disk" 64G
         fi
@@ -66,11 +77,32 @@ if [[ "${VINUX_VM_OFFLINE:-0}" == 1 ]]; then
     network=(-nic none)
 fi
 
-qemu-system-x86_64 "${accelerator[@]}" -smp "${VINUX_VM_CPUS:-4}" -m "${VINUX_VM_RAM:-8192}" \
-    "${firmware[@]}" -device virtio-vga -display none \
-    -spice "addr=127.0.0.1,port=${VINUX_VM_PORT:-5930},disable-ticketing=on" \
-    -device virtio-serial-pci -chardev spicevmc,id=vdagent,name=vdagent \
-    -device virtserialport,chardev=vdagent,name=com.redhat.spice.0 \
-    "${network[@]}" -audiodev spice,id=audio0 \
-    -device ich9-intel-hda -device hda-duplex,audiodev=audio0 \
+monitor=()
+if [[ "${VINUX_VM_QMP:-}" == stdio ]]; then
+    monitor=(-qmp stdio)
+elif [[ -n "${VINUX_VM_QMP:-}" ]]; then
+    monitor=(-qmp "unix:$VINUX_VM_QMP,server=on,wait=off")
+fi
+if [[ -n "${VINUX_VM_SERIAL_LOG:-}" ]]; then
+    monitor+=(-serial "file:$VINUX_VM_SERIAL_LOG")
+fi
+
+display=(-spice "addr=127.0.0.1,port=${VINUX_VM_PORT:-5930},disable-ticketing=on"
+         -device virtio-serial-pci -chardev spicevmc,id=vdagent,name=vdagent
+         -device virtserialport,chardev=vdagent,name=com.redhat.spice.0)
+audio=(-audiodev spice,id=audio0)
+if [[ "${VINUX_VM_HEADLESS:-0}" == 1 ]]; then
+    display=()
+    audio=(-audiodev none,id=audio0)
+fi
+audio_codec=hda-duplex
+if [[ -n "${VINUX_VM_AUDIO_LOG:-}" ]]; then
+    audio=(-audiodev "wav,id=audio0,path=$VINUX_VM_AUDIO_LOG")
+    audio_codec=hda-output
+fi
+
+qemu-system-x86_64 "${monitor[@]}" "${accelerator[@]}" -smp "${VINUX_VM_CPUS:-4}" -m "${VINUX_VM_RAM:-8192}" \
+    "${firmware[@]}" -device "virtio-vga,xres=$width,yres=$height" -device virtio-tablet-pci -display none \
+    "${display[@]}" "${network[@]}" "${audio[@]}" \
+    -device ich9-intel-hda -device "$audio_codec,audiodev=audio0" \
     "${storage[@]}" "${boot[@]}"
