@@ -5,6 +5,18 @@
 - Established project documentation and repository structure.
 - Added preliminary branding and development roadmap.
 
+## 0.0.5-dev
+
+- Added dark Calamares, SDDM and Plymouth branding, with palette-aware
+  partition labels and a compact SDDM layout.
+- Replaced the Welcome web page with a Qt application that reports detected
+  PCI graphics devices and their bound kernel drivers.
+- Added matching 32-bit and 64-bit Mesa Vulkan drivers, Vulkan diagnostics,
+  and 32-bit GameMode and MangoHud components.
+- Enabled explicit manual partitioning and a small swap partition option
+  while retaining the summary and confirmation before installation.
+- Added QMP and serial log options for headless QEMU validation.
+
 ## 0.0.4-dev
 
 - Added the Calamares execution sequence for offline filesystem extraction,

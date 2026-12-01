@@ -9,12 +9,12 @@ import re
 p=Path("archiso")
 f=p/"profiledef.sh"
 s=f.read_text()
-for key,value in {"iso_name":"vinux","iso_label":"VINUX_004","iso_publisher":"ViNux OS","iso_application":"ViNux OS Live","iso_version":"0.0.4-dev"}.items():
+for key,value in {"iso_name":"vinux","iso_label":"VINUX_005","iso_publisher":"ViNux OS","iso_application":"ViNux OS Live","iso_version":"0.0.5-dev"}.items():
     s=re.sub(r"^"+key+r"=.*$",lambda m:key+'="'+value+'"',s,flags=re.M)
 f.write_text(s)
 f=p/"packages.x86_64"
 packages=set(f.read_text().splitlines())
-packages.update("calamares grub efibootmgr squashfs-tools python-yaml sudo polkit-kde-agent steam gamemode mangohud vulkan-icd-loader lib32-vulkan-icd-loader lib32-mesa lib32-vulkan-radeon lib32-vulkan-intel spice-vdagent qt6-tools".split())
+packages.update("python-pyqt6 lib32-gamemode lib32-mangohud vulkan-tools vulkan-nouveau lib32-vulkan-nouveau vulkan-virtio lib32-vulkan-virtio vulkan-swrast lib32-vulkan-swrast linux-firmware-nvidia plymouth calamares grub efibootmgr squashfs-tools python-yaml sudo polkit-kde-agent steam gamemode mangohud vulkan-icd-loader lib32-vulkan-icd-loader lib32-mesa lib32-vulkan-radeon lib32-vulkan-intel spice-vdagent qt6-tools".split())
 repo = Path("packages/local").resolve()
 if not (repo / "vinux.db").exists():
     raise SystemExit("Build the local ViNux package repository first (see packages/README.md).")
@@ -30,8 +30,8 @@ def write(name,data):
     f.parent.mkdir(parents=True,exist_ok=True)
     f.write_text(data)
 write("etc/hostname","vinux\n")
-write("etc/motd","Welcome to ViNux OS 0.0.4-dev\n")
-write("etc/os-release",'NAME="ViNux OS"\nPRETTY_NAME="ViNux OS 0.0.4-dev"\nID=vinux\nID_LIKE=arch\nVERSION_ID=0.0.4-dev\n')
+write("etc/motd","Welcome to ViNux OS 0.0.5-dev\n")
+write("etc/os-release",'NAME="ViNux OS"\nPRETTY_NAME="ViNux OS 0.0.5-dev"\nID=vinux\nID_LIKE=arch\nVERSION_ID=0.0.5-dev\n')
 write("etc/systemd/system/vinux-live-user.service","[Unit]\nDescription=Prepare ViNux live desktop user\nBefore=sddm.service\n[Service]\nType=oneshot\nExecStart=/usr/bin/bash -c 'id vinux >/dev/null 2>&1 || useradd -m -s /bin/bash vinux'\nExecStart=/usr/bin/passwd -d vinux\nRemainAfterExit=yes\n[Install]\nWantedBy=graphical.target\n")
 write("etc/sddm.conf.d/10-vinux.conf","[Autologin]\nUser=vinux\nSession=plasma.desktop\nRelogin=false\n")
 system=root/"etc/systemd/system"
@@ -58,14 +58,12 @@ write("usr/local/bin/vinux-desktop-defaults","#!/usr/bin/env bash\nset -u\nmarke
 # ViNux look-and-feel package, inheriting Breeze components.
 import json
 theme="usr/share/plasma/look-and-feel/org.vinux.desktop/"
-write(theme+"metadata.json",json.dumps({"KPlugin":{"Id":"org.vinux.desktop","Name":"ViNux","Description":"Minimal dark desktop","Version":"0.0.4","License":"GPL-3.0"},"KPackageStructure":"Plasma/LookAndFeel"}))
+write(theme+"metadata.json",json.dumps({"KPlugin":{"Id":"org.vinux.desktop","Name":"ViNux","Description":"Minimal dark desktop","Version":"0.0.5","License":"GPL-3.0"},"KPackageStructure":"Plasma/LookAndFeel"}))
 write(theme+"contents/defaults","[kdeglobals][General]\nColorScheme=BreezeDark\nAccentColor=145,169,255\n[kdeglobals][Icons]\nTheme=breeze-dark\n[plasmarc][Theme]\nname=breeze-dark\n[Wallpaper]\nImage=ViNux\n")
 write("usr/share/wallpapers/ViNux/metadata.json",json.dumps({"KPlugin":{"Id":"ViNux","Name":"ViNux","License":"GPL-3.0"},"KPackageStructure":"Wallpaper/Images"}))
 write("etc/skel/.config/kdeglobals","[General]\nColorScheme=BreezeDark\nAccentColor=145,169,255\n[KDE]\nLookAndFeelPackage=org.vinux.desktop\n[Icons]\nTheme=breeze-dark\n")
 write("etc/skel/.config/plasmarc","[Theme]\nname=breeze-dark\n")
 write("usr/share/icons/hicolor/scalable/apps/vinux.svg",Path("branding/logo.svg").read_text())
-write("usr/share/applications/vinux-welcome.desktop","[Desktop Entry]\nType=Application\nName=ViNux Welcome\nIcon=vinux\nExec=xdg-open /usr/share/vinux/welcome.html\nCategories=System;\n")
-write("usr/share/vinux/welcome.html", """<!doctype html><meta charset="utf-8"><title>Welcome to ViNux</title><style>body{background:#101217;color:#fff;font:20px sans-serif;max-width:760px;margin:12vh auto;padding:24px}h1,a{color:#91a9ff}small{color:#aaa}</style><h1>Welcome to ViNux OS</h1><p>Less clutter. More gaming.</p><p>Explore KDE Plasma, Steam and gaming utilities from the application menu.</p><p><a href="https://github.com/Lejvar/ViNux-OS">Project and feedback</a></p><small>0.0.4-dev · Experimental live system · Installer preview</small>""")
 # Set wallpaper and launcher through Plasma's layout API after shell startup.
 
 old_autostart=root/"etc/xdg/autostart/vinux-desktop.desktop"

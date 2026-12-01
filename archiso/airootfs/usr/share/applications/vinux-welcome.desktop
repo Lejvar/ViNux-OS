@@ -2,5 +2,5 @@
 Type=Application
 Name=ViNux Welcome
 Icon=vinux
-Exec=xdg-open /usr/share/vinux/welcome.html
+Exec=/usr/bin/python /usr/share/vinux/welcome.py
 Categories=System;

@@ -1,0 +1,133 @@
+QWidget {
+    background-color: #101217;
+    color: #f1f3f8;
+    font-size: 13px;
+}
+
+QLabel {
+    background-color: transparent;
+}
+
+QPushButton {
+    background-color: #252b38;
+    color: #f1f3f8;
+    border: 1px solid #394154;
+    border-radius: 6px;
+    padding: 8px 18px;
+}
+
+QPushButton:hover {
+    background-color: #91a9ff;
+    color: #101217;
+}
+
+QPushButton:disabled {
+    background-color: #191d29;
+    color: #626978;
+}
+
+QLineEdit, QComboBox, QSpinBox {
+    background-color: #191d29;
+    color: #f1f3f8;
+    border: 1px solid #394154;
+    border-radius: 5px;
+    padding: 6px;
+    selection-background-color: #91a9ff;
+    selection-color: #101217;
+}
+
+QLineEdit:focus, QComboBox:focus {
+    border: 1px solid #91a9ff;
+}
+
+QAbstractItemView {
+    background-color: #191d29;
+    alternate-background-color: #202532;
+    color: #f1f3f8;
+    selection-background-color: #91a9ff;
+    selection-color: #101217;
+}
+
+QProgressBar {
+    background-color: #252b38;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #91a9ff;
+    border-radius: 6px;
+}
+
+QGroupBox {
+    border: 1px solid #394154;
+    border-radius: 6px;
+    margin-top: 12px;
+}
+
+QToolTip {
+    background-color: #252b38;
+    color: #f1f3f8;
+    border: 1px solid #394154;
+}
+
+QMenu {
+    background-color: #191d29;
+    color: #f1f3f8;
+}
+
+QMenu::item:selected {
+    background-color: #91a9ff;
+    color: #101217;
+}
+
+#mainApp {
+    background-color: #101217;
+}
+
+#sidebarApp {
+    background-color: #191d29;
+}
+
+QHeaderView::section {
+    background-color: #252b38;
+    color: #f1f3f8;
+    border: 1px solid #394154;
+    padding: 6px;
+}
+
+QCheckBox, QRadioButton {
+    spacing: 8px;
+}
+
+QTextEdit, QTextBrowser, QPlainTextEdit {
+    background-color: #191d29;
+    color: #f1f3f8;
+    border: 1px solid #394154;
+    border-radius: 5px;
+}
+
+QScrollBar:vertical {
+    background: #101217;
+    width: 10px;
+}
+
+QScrollBar::handle:vertical {
+    background: #394154;
+    border-radius: 5px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #91a9ff;
+}
+
+QAbstractItemView::item:selected {
+    color: #101217;
+    background-color: #91a9ff;
+}
+
+QLabel:disabled, QAbstractItemView:disabled {
+    color: #aab1c3;
+}

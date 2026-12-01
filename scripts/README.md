@@ -17,7 +17,7 @@ is optional and defaults to `out`.
 ## QEMU
 
 ```sh
-bash scripts/test-vm.sh out/installer-validation/vinux-0.0.4-dev-x86_64.iso
+bash scripts/test-vm.sh out/installer-validation/vinux-0.0.5-dev-x86_64.iso
 ```
 
 For an install test, run the following command and open
@@ -26,7 +26,7 @@ VirtIO disk in Calamares. The launcher uses `vm/install-test-bios.qcow2`
 and creates it on the first run.
 
 ```sh
-bash scripts/test-install.sh out/installer-validation/vinux-0.0.4-dev-x86_64.iso
+bash scripts/test-install.sh out/installer-validation/vinux-0.0.5-dev-x86_64.iso
 ```
 
 For UEFI, install `edk2-ovmf` and prefix the command with
@@ -45,3 +45,12 @@ Set `VINUX_VM_OFFLINE=1` to run with the guest network adapter disconnected.
 The launcher selects KVM when available and otherwise uses QEMU software
 emulation. `VINUX_VM_CPUS`, `VINUX_VM_RAM` (MiB), and `VINUX_VM_PORT`
 override the defaults of four CPUs, 8192 MiB and TCP port 5930.
+Use `VINUX_VM_WIDTH` and `VINUX_VM_HEIGHT` to set the initial display size.
+
+For headless regression runs, set `VINUX_VM_STATE_DIR` to a new directory
+for disposable disks and firmware variables. Set `VINUX_VM_HEADLESS=1` to
+disable SPICE. Set `VINUX_VM_QMP` to a private Unix socket path or `stdio`
+for input and screenshots. Set `VINUX_VM_SERIAL_LOG` to capture serial
+output and `VINUX_VM_AUDIO_LOG` to record playback as WAV.
+Append `console=ttyS0,115200` to the guest kernel command line to capture
+kernel messages on the serial console.

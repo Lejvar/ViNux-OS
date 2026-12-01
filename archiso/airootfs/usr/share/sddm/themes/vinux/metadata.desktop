@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=ViNux
+Description=Official ViNux OS login theme
+Author=ViNux OS
+License=GPL-3.0
+Type=sddm-theme
+Version=0.0.5
+MainScript=Main.qml
+Theme-Id=vinux
+Theme-API=2.0
+QtVersion=6

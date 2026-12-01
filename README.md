@@ -27,7 +27,7 @@ ViNux OS is an upcoming minimalist, Arch-based Linux distribution focused on gam
 
 ## Development status
 
-**Pre-alpha.** The x86-64 live profile includes KDE Plasma and a Calamares installer preview. See the [build and QEMU guide](scripts/README.md) and the [0.0.4-dev test report](docs/boot-test-0.0.4.md).
+**Pre-alpha.** The x86-64 live profile includes KDE Plasma and a Calamares installer preview. See the [build and QEMU guide](scripts/README.md) and the [0.0.5-dev test report](docs/boot-test-0.0.5.md).
 
 ## Project
 

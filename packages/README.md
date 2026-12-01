@@ -7,8 +7,8 @@ running `makepkg`. From the repository root:
 ```sh
 (cd packages/calamares && makepkg)
 mkdir -p packages/local
-cp packages/calamares/calamares-3.4.2-2-x86_64.pkg.tar.zst packages/local/
-repo-add packages/local/vinux.db.tar.gz packages/local/calamares-3.4.2-2-x86_64.pkg.tar.zst
+cp packages/calamares/calamares-3.4.2-3-x86_64.pkg.tar.zst packages/local/
+repo-add packages/local/vinux.db.tar.gz packages/local/calamares-3.4.2-3-x86_64.pkg.tar.zst
 ```
 
 The compiled package and repository database stay local. The

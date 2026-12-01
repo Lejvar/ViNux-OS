@@ -2,10 +2,10 @@
 # shellcheck disable=SC2034
 
 iso_name="vinux"
-iso_label="VINUX_004"
+iso_label="VINUX_005"
 iso_publisher="ViNux OS"
 iso_application="ViNux OS Live"
-iso_version="0.0.4-dev"
+iso_version="0.0.5-dev"
 install_dir="arch"
 bootmodes=('bios.syslinux'
            'uefi.systemd-boot')
